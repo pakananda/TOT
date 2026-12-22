@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Pengawas Ujian</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background: #f1f5f9; }
+    .baris { cursor: pointer; }
+    .baris.pilih { outline: 3px solid #4f46e5; outline-offset: -3px; background: #eef2ff !important; }
+    .baris.baru { animation: sorot 2.5s ease; }
+    @keyframes sorot { 0%,40% { background: #fecaca; } 100% { background: transparent; } }
+    .scroll { max-height: 62vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+<div class="container py-3">
+
+  <!-- LOGIN -->
+  <div id="login" class="card p-4 mx-auto mt-5" style="max-width:420px">
+    <h4 class="fw-bold mb-3">🛡️ Panel Pengawas</h4>
+    <input type="password" id="pin" class="form-control mb-3" placeholder="PIN guru" autocomplete="off">
+    <button class="btn btn-primary fw-bold" id="btnMasuk">Masuk</button>
+    <div class="text-danger small mt-2" id="loginErr"></div>
+  </div>
+
+  <!-- PANEL -->
+  <div id="panel" style="display:none">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+      <h4 class="fw-bold mb-0 me-auto">🛡️ Panel Pengawas</h4>
+      <select id="selUjian" class="form-select w-auto"></select>
+      <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" id="cekBunyiGuru" checked>
+        <label class="form-check-label small" for="cekBunyiGuru">Bunyi di laptop saya saat ada pelanggaran baru</label>
+      </div>
+      <span class="small text-muted" id="statusLive">…</span>
+    </div>
+
+    <div class="row g-3">
+      <!-- Daftar siswa -->
+      <div class="col-lg-7">
+        <div class="card">
+          <div class="card-header fw-bold">Siswa <span class="small text-muted fw-normal">(klik baris untuk memilih target pesan)</span></div>
+          <div class="scroll">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light position-sticky top-0"><tr><th>Nama</th><th>Kelas</th><th>Mapel</th><th>Status</th><th class="text-center">Pelanggaran</th></tr></thead>
+              <tbody id="tbSiswa"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kirim pesan + log -->
+      <div class="col-lg-5">
+        <div class="card mb-3">
+          <div class="card-header fw-bold">📢 Kirim Pesan + Bunyi</div>
+          <div class="card-body">
+            <div class="mb-2 small">Target: <strong id="targetTeks">Semua siswa</strong>
+              <button class="btn btn-link btn-sm p-0 ms-2" id="btnSemua">pilih semua</button></div>
+            <textarea id="teks" class="form-control mb-2" rows="3" maxlength="300" placeholder="Tulis pesan untuk siswa…"></textarea>
+            <div class="d-flex flex-wrap gap-1 mb-2" id="cepat"></div>
+            <button class="btn btn-danger fw-bold w-100" id="btnKirim">Kirim Sekarang 🔔</button>
+            <div class="small mt-2" id="kirimInfo"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header fw-bold">⚠️ Pelanggaran Terbaru</div>
+          <div class="scroll" style="max-height:30vh">
+            <ul class="list-group list-group-flush small" id="ulLog"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // GANTI dengan URL Web App yang sama seperti di index.html
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWgu1bCP3SFTPPqNzohqQwRYQnAFuDus_zNghl6V-OZE127NB33E9Jv1UPCo-yllQt/exec";
+  const INTERVAL = 5000;
+  const PESAN_CEPAT = [
+    "Segera kembali ke halaman ujian!",
+    "Jangan membuka tab atau aplikasi lain.",
+    "Kerjakan sendiri, jangan melihat pekerjaan teman.",
+    "Perhatikan waktu, sisa waktu terus berjalan."
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let pin = sessionStorage.getItem("pinGuru") || "", target = null, lastLogT = 0, pertama = true, timer = null, audioCtx = null, daftarUjian = {};
+
+  async function api(aksi, data) {
+    const r = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(Object.assign({ aksi, pin }, data)) });
+    return r.json();
+  }
+
+  // ---- bunyi di laptop guru ----
+  function beepGuru() {
+    if (!$("cekBunyiGuru").checked || !audioCtx) return;
+    try {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const t = audioCtx.currentTime;
+      [0, 0.4].forEach((j) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "square"; o.frequency.value = 760;
+        g.gain.setValueAtTime(0.0001, t + j); g.gain.exponentialRampToValueAtTime(0.5, t + j + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + j + 0.35);
+        o.connect(g); g.connect(audioCtx.destination); o.start(t + j); o.stop(t + j + 0.4);
+      });
+    } catch (e) {}
+  }
+
+  // ---- login ----
+  async function masuk() {
+    pin = $("pin").value.trim() || pin;
+    $("loginErr").textContent = "";
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const d = await (await fetch(SCRIPT_URL + "?action=daftarUjian")).json();
+      const sel = $("selUjian");
+      sel.innerHTML = "<option value=''>Semua ujian</option>";
+      (d.ujian || []).forEach((u) => { daftarUjian[u.id] = u.mapel; sel.insertAdjacentHTML("beforeend", "<option value='" + esc(u.id) + "'>" + esc(u.mapel) + "</option>"); });
+      const res = await api("guruStatus", { ujian: "" });
+      if (res.status !== "OK") { $("loginErr").textContent = res.message || "Gagal masuk."; return; }
+      sessionStorage.setItem("pinGuru", pin);
+      $("login").style.display = "none"; $("panel").style.display = "block";
+      render(res); muat();
+    } catch (e) { $("loginErr").textContent = "Tidak dapat terhubung ke server."; }
+  }
+  $("btnMasuk").addEventListener("click", masuk);
+  $("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") masuk(); });
+  if (pin) { $("pin").value = pin; }
+
+  // ---- polling ----
+  async function muat() {
+    clearTimeout(timer);
+    try {
+      const res = await api("guruStatus", { ujian: $("selUjian").value });
+      if (res.status === "OK") { render(res); $("statusLive").textContent = "🟢 Live · " + new Date().toLocaleTimeString("id-ID"); }
+      else $("statusLive").textContent = "⚠️ " + (res.message || "Gagal");
+    } catch (e) { $("statusLive").textContent = "🔴 Offline, mencoba lagi…"; }
+    timer = setTimeout(muat, INTERVAL);
+  }
+  $("selUjian").addEventListener("change", () => { pertama = true; muat(); });
+
+  function render(res) {
+    // Siswa
+    $("tbSiswa").innerHTML = res.siswa.map((s) => {
+      const aktif = s.status === "BERLANGSUNG";
+      const pilih = target && target.nama === s.nama && target.kelas === s.kelas ? " pilih" : "";
+      const badge = aktif ? "<span class='badge bg-success'>Mengerjakan</span>" : "<span class='badge bg-secondary'>Selesai</span>";
+      const pel = "<span class='badge " + (s.pelanggaran >= 3 ? "bg-danger" : s.pelanggaran > 0 ? "bg-warning text-dark" : "bg-light text-dark border") + "'>" + s.pelanggaran + "</span>";
+      return "<tr class='baris" + pilih + (aktif ? "" : " text-muted") + "' data-n='" + esc(s.nama) + "' data-k='" + esc(s.kelas) + "'><td>" + esc(s.nama) + "</td><td>" + esc(s.kelas) + "</td><td>" + esc(daftarUjian[s.ujian] || s.ujian) + "</td><td>" + badge + "</td><td class='text-center'>" + pel + "</td></tr>";
+    }).join("") || "<tr><td colspan='5' class='text-center text-muted'>Belum ada siswa.</td></tr>";
+
+    // Log + bunyi untuk pelanggaran baru
+    let baru = 0, maxT = lastLogT;
+    $("ulLog").innerHTML = res.log.map((l) => {
+      const isBaru = !pertama && l.t > lastLogT;
+      if (isBaru) baru++;
+      if (l.t > maxT) maxT = l.t;
+      const jam = l.t ? new Date(l.t).toLocaleTimeString("id-ID") : "";
+      return "<li class='list-group-item" + (isBaru ? " list-group-item-danger" : "") + "'><strong>" + esc(l.nama) + "</strong> (" + esc(l.kelas) + ") — " + esc(l.jenis) + " <span class='text-muted'>#" + esc(l.total) + " · " + jam + "</span></li>";
+    }).join("") || "<li class='list-group-item text-muted'>Belum ada pelanggaran.</li>";
+    lastLogT = maxT; pertama = false;
+    if (baru) beepGuru();
+  }
+
+  // ---- pilih target ----
+  $("tbSiswa").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr.baris"); if (!tr) return;
+    target = { nama: tr.dataset.n, kelas: tr.dataset.k };
+    document.querySelectorAll(".baris").forEach((x) => x.classList.toggle("pilih", x === tr));
+    $("targetTeks").textContent = target.nama + " (" + target.kelas + ")";
+  });
+  $("btnSemua").addEventListener("click", () => {
+    target = null; $("targetTeks").textContent = "Semua siswa";
+    document.querySelectorAll(".baris").forEach((x) => x.classList.remove("pilih"));
+  });
+
+  // ---- pesan cepat & kirim ----
+  $("cepat").innerHTML = PESAN_CEPAT.map((t, i) => "<button type='button' class='btn btn-outline-secondary btn-sm' data-i='" + i + "'>" + esc(t) + "</button>").join("");
+  $("cepat").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) $("teks").value = PESAN_CEPAT[+b.dataset.i]; });
+
+  $("btnKirim").addEventListener("click", async () => {
+    const teks = $("teks").value.trim(), info = $("kirimInfo");
+    if (!teks) { info.className = "small mt-2 text-danger"; info.textContent = "Tulis pesan dulu."; return; }
+    $("btnKirim").disabled = true; info.className = "small mt-2 text-muted"; info.textContent = "Mengirim…";
+    try {
+      const res = await api("guruKirim", { teks, ujian: $("selUjian").value || "*", nama: target ? target.nama : "", kelas: target ? target.kelas : "" });
+      if (res.status === "OK") {
+        info.className = "small mt-2 text-success";
+        info.textContent = "✓ Terkirim ke " + (target ? target.nama : "semua siswa") + ". Siswa menerima dalam ±8 detik.";
+        $("teks").value = "";
+      } else { info.className = "small mt-2 text-danger"; info.textContent = res.message || "Gagal mengirim."; }
+    } catch (e) { info.className = "small mt-2 text-danger"; info.textContent = "Koneksi bermasalah."; }
+    $("btnKirim").disabled = false;
+  });
+</script>
+</body>
+</html>
