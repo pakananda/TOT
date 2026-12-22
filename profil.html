@@ -1,151 +1,117 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Menjaga Marwah Integritas di Era AI | Ananda Syahriya Rachmatullah, M.Pd.</title>
-  <meta name="description" content="Profil Ananda Syahriya Rachmatullah, M.Pd., pendidik Matematika SMA Negeri Taruna Nala Jawa Timur, dan aplikasi ujian lintas mata pelajaran berbasis Google Apps Script.">
-  <meta property="og:title" content="Menjaga Marwah Integritas di Era AI">
-  <meta property="og:description" content="Aplikasi ujian gratis, interaktif, dan anti-curang untuk semua mata pelajaran.">
-  <meta property="og:type" content="website">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menjaga Marwah Integritas di Era AI | Ananda Syahriya Rachmatullah, M.Pd.</title>
+<meta name="description" content="Profil Ananda Syahriya Rachmatullah, M.Pd., pendidik Matematika SMA Negeri Taruna Nala Jawa Timur, dan aplikasi ujian lintas mata pelajaran berbasis Google Apps Script.">
+<meta property="og:title" content="Menjaga Marwah Integritas di Era AI">
+<meta property="og:description" content="Aplikasi ujian gratis, interaktif, dan anti-curang untuk semua mata pelajaran.">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1e1b4b;--paper:#fcfcff;--line:#dfe3f7;--indigo:#4f46e5;--violet:#7c3aed;--amber:#fbbf24;--muted:#4b4b68}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:'Poppins',system-ui,sans-serif;line-height:1.7;background-color:var(--paper);background-image:linear-gradient(rgba(79,70,229,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(79,70,229,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Baloo 2','Poppins',sans-serif;line-height:1.12;margin:0}
+p{margin:0 0 1em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1120px,100% - 2.5rem);margin-inline:auto}
 
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+.menu{position:sticky;top:0;z-index:20;background:var(--ink)}
+.menu .wrap{display:flex;gap:.3rem;overflow-x:auto;padding-block:.6rem}
+.menu a{color:#fff;text-decoration:none;white-space:nowrap;padding:.35rem .9rem;border-radius:10px;font-weight:500;font-size:.93rem}
+.menu a:hover{background:rgba(255,255,255,.14)}
+.menu a.aktif{background:var(--amber);color:var(--ink)}
 
-  <style>
-    :root {
-      --ink: #1e1b4b;
-      --paper: #fcfcff;
-      --line: #dfe3f7;
-      --indigo: #4f46e5;
-      --violet: #7c3aed;
-      --pink: #ec4899;
-      --amber: #fbbf24;
-      --muted: #4b4b68;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0; color: var(--ink); font-family: 'Poppins', system-ui, sans-serif; line-height: 1.7; font-size: 1rem;
-      background-color: var(--paper);
-      /* kertas milimeter: rujukan ke Matematika */
-      background-image:
-        linear-gradient(rgba(79,70,229,.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(79,70,229,.06) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-    h1, h2, h3 { font-family: 'Baloo 2', 'Poppins', sans-serif; line-height: 1.12; margin: 0; }
-    p { margin: 0 0 1em; }
-    a { color: inherit; }
-    :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
-    .wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
-    .muted { color: var(--muted); }
+.btn{display:inline-block;text-decoration:none;font-weight:600;font-size:1.05rem;padding:.9rem 1.8rem;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 5px 0 #3730a3;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 #3730a3}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #3730a3}
+.btn.terang{background:var(--amber);color:var(--ink);box-shadow:0 5px 0 #b45309}
 
-    /* ===== Tombol ===== */
-    .btn {
-      display: inline-block; text-decoration: none; font-weight: 600; font-size: 1.05rem;
-      padding: .9rem 1.8rem; border-radius: 14px; color: #fff;
-      background: linear-gradient(135deg, var(--indigo), var(--violet));
-      box-shadow: 0 5px 0 #3730a3; transition: transform .12s, box-shadow .12s;
-    }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #3730a3; }
-    .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #3730a3; }
-    .btn.terang { background: var(--amber); color: var(--ink); box-shadow: 0 5px 0 #b45309; }
-    .btn.terang:hover { box-shadow: 0 7px 0 #b45309; }
-    .btn.terang:active { box-shadow: 0 1px 0 #b45309; }
+.hero{padding:clamp(2.5rem,7vw,5.5rem) 0 clamp(2rem,5vw,3.5rem)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.8rem,5vw,4rem);align-items:center}
+.hero h1{font-size:clamp(2.5rem,6.4vw,4.8rem);font-weight:800;margin-bottom:1rem}
+.hero .lead{font-size:clamp(1.02rem,2vw,1.2rem);max-width:34em;color:var(--muted);margin-bottom:1.6rem}
+.byline{font-weight:600;margin-bottom:1.6rem}
+.byline span{display:block;font-weight:400;color:var(--muted);font-size:.95rem}
+.cta-note{font-size:.88rem;color:var(--muted);margin-top:.9rem}
 
-    /* ===== Hero ===== */
-    .hero { padding: clamp(2.5rem, 7vw, 5.5rem) 0 clamp(2rem, 5vw, 3.5rem); }
-    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(1.8rem, 5vw, 4rem); align-items: center; }
-    .hero h1 { font-size: clamp(2.5rem, 6.4vw, 4.8rem); font-weight: 800; letter-spacing: -.01em; margin-bottom: 1rem; }
-    .hero .lead { font-size: clamp(1.02rem, 2vw, 1.2rem); max-width: 34em; color: var(--muted); margin-bottom: 1.6rem; }
-    .byline { font-weight: 600; margin-bottom: 1.6rem; }
-    .byline span { display: block; font-weight: 400; color: var(--muted); font-size: .95rem; }
-    .cta-note { font-size: .88rem; color: var(--muted); margin-top: .9rem; }
+.demo{position:relative;padding-bottom:3rem}
+.jendela{background:#fff;border:2px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 22px 50px rgba(49,46,129,.18);transform:rotate(1.4deg)}
+.jendela-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.65rem .9rem;border-bottom:2px solid var(--line);background:#f5f6ff;font-size:.82rem;font-weight:600}
+.lencana{padding:.15rem .65rem;border-radius:99px;font-size:.78rem}
+.merah{background:#dc2626;color:#fff}
+.kuning{background:var(--amber)}
+.jendela-isi{padding:1.1rem 1.1rem 1.3rem}
+.no{font-family:'Baloo 2',sans-serif;font-weight:700;color:var(--indigo);font-size:1.1rem}
+.rumus{font-family:Georgia,serif;font-style:italic;font-size:1.12rem;margin:.3rem 0 .9rem}
+.opsi{display:flex;align-items:center;gap:.7rem;width:100%;padding:.5rem .8rem;border:2px solid var(--line);border-radius:12px;margin-bottom:.5rem;background:#fafaff;font:inherit;font-size:.92rem;color:inherit;text-align:left;cursor:pointer}
+.opsi:hover{border-color:var(--violet)}
+.opsi i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#4338ca;font-weight:700;font-size:.8rem;flex:none}
+.opsi.benar{background:#dcfce7;border-color:#16a34a}
+.opsi.salah{background:#fee2e2;border-color:#dc2626}
+.pesan-guru{position:absolute;left:-1rem;right:1.2rem;bottom:0;background:#fff;border:2px solid var(--amber);border-left-width:8px;border-radius:14px;padding:.7rem 1rem;font-size:.9rem;box-shadow:0 14px 30px rgba(30,27,75,.2);transform:rotate(-1.4deg)}
+.pesan-guru strong{display:block;font-size:.82rem;color:#92400e}
 
-    /* ===== Cuplikan layar ujian (ilustrasi) ===== */
-    .demo { position: relative; padding: 0 0 2.4rem; }
-    .jendela {
-      background: #fff; border: 2px solid var(--line); border-radius: 18px; overflow: hidden;
-      box-shadow: 0 22px 50px rgba(49,46,129,.18); transform: rotate(1.4deg);
-    }
-    .jendela-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; padding: .65rem .9rem; border-bottom: 2px solid var(--line); background: #f5f6ff; font-size: .82rem; font-weight: 600; }
-    .lencana { padding: .15rem .65rem; border-radius: 99px; font-size: .78rem; font-weight: 600; }
-    .lencana.merah { background: #dc2626; color: #fff; }
-    .lencana.kuning { background: var(--amber); color: var(--ink); }
-    .jendela-isi { padding: 1.1rem 1.1rem 1.3rem; }
-    .jendela-isi .no { font-family: 'Baloo 2', sans-serif; font-weight: 700; color: var(--indigo); font-size: 1.1rem; }
-    .rumus { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 1.12rem; margin: .3rem 0 .9rem; }
-    .opsi { display: flex; align-items: center; gap: .7rem; padding: .5rem .8rem; border: 2px solid var(--line); border-radius: 12px; margin-bottom: .5rem; font-size: .92rem; background: #fafaff; }
-    .opsi i { font-style: normal; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #e0e7ff; color: #4338ca; font-weight: 700; font-size: .8rem; flex: none; }
-    .opsi.pilih { background: linear-gradient(135deg, #e0e7ff, #fae8ff); border-color: var(--indigo); }
-    .opsi.pilih i { background: var(--indigo); color: #fff; }
-    .pesan-guru {
-      position: absolute; left: -1rem; right: 1.2rem; bottom: 0; background: #fff; border: 2px solid var(--amber); border-left-width: 8px;
-      border-radius: 14px; padding: .7rem 1rem; font-size: .9rem; box-shadow: 0 14px 30px rgba(30,27,75,.2); transform: rotate(-1.4deg);
-    }
-    .pesan-guru strong { display: block; font-size: .82rem; color: #92400e; }
+.logo-strip{border-block:2px solid var(--line);background:rgba(255,255,255,.75)}
+.logo-strip .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1rem 3rem;padding-block:1.3rem}
+.logo-strip img{height:54px;max-width:180px;object-fit:contain}
+.teks-logo{font-weight:600;font-size:.95rem;padding:.5rem 1rem;border:2px dashed var(--line);border-radius:12px;color:var(--muted)}
 
-    /* ===== Logo mitra ===== */
-    .logo-strip { border-block: 2px solid var(--line); background: rgba(255,255,255,.75); }
-    .logo-strip .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 3rem; padding-block: 1.3rem; }
-    .logo-strip img { height: 54px; width: auto; max-width: 180px; object-fit: contain; }
-    .logo-strip .teks-logo { font-weight: 600; font-size: .95rem; padding: .5rem 1rem; border: 2px dashed var(--line); border-radius: 12px; color: var(--muted); }
+section{padding:clamp(2.6rem,6vw,4.6rem) 0;scroll-margin-top:3.5rem}
+h2{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:800;margin-bottom:1rem;max-width:24ch}
+.intro{max-width:40em;color:var(--muted)}
+.profil-grid{display:grid;grid-template-columns:260px 1fr;gap:clamp(1.5rem,4vw,3.2rem);align-items:start}
+.foto{aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:linear-gradient(150deg,#312e81,#7c3aed 60%,#db2777);display:grid;place-items:center;box-shadow:0 14px 0 var(--amber)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.inisial{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:4.4rem;color:#fff}
+.fakta{margin:1.2rem 0 0;display:grid;grid-template-columns:max-content 1fr;gap:.45rem 1.4rem}
+.fakta dt{font-weight:600}
+.fakta dd{margin:0;color:var(--muted)}
+.video{aspect-ratio:16/9;max-width:820px;margin-top:1.5rem;border-radius:22px;overflow:hidden;box-shadow:0 14px 0 var(--amber);background:var(--ink)}
+.video iframe{width:100%;height:100%;border:0;display:block}
 
-    /* ===== Seksi umum ===== */
-    section { padding: clamp(2.6rem, 6vw, 4.6rem) 0; }
-    h2 { font-size: clamp(1.8rem, 4vw, 2.7rem); font-weight: 800; margin-bottom: 1rem; max-width: 20ch; }
-    .intro { max-width: 40em; color: var(--muted); }
+.masalah,.fitur{display:grid;grid-template-columns:repeat(2,1fr);padding:0;list-style:none}
+.masalah{gap:1.6rem 2.6rem;margin:2rem 0 0}
+.masalah li{border-left:6px solid var(--amber);padding-left:1.1rem}
+.masalah h3,.fitur h3,.terbaru h3{font-size:1.3rem;margin-bottom:.3rem}
+.masalah p{margin:0;color:var(--muted)}
+.catatan-kertas{margin-top:2rem;padding:1.1rem 1.3rem;border-radius:16px;background:#fff;border:2px solid var(--line);max-width:52em}
 
-    /* ===== Profil ===== */
-    .profil-grid { display: grid; grid-template-columns: 260px 1fr; gap: clamp(1.5rem, 4vw, 3.2rem); align-items: start; }
-    .foto { width: 100%; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; background: linear-gradient(150deg, #312e81, #7c3aed 60%, #db2777); display: grid; place-items: center; box-shadow: 0 14px 0 var(--amber); }
-    .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .foto .inisial { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 4.4rem; color: #fff; }
-    .fakta { margin: 1.2rem 0 0; padding: 0; display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.4rem; }
-    .fakta dt { font-weight: 600; }
-    .fakta dd { margin: 0; color: var(--muted); }
+.solusi{background:var(--ink);color:#eef0ff}
+.solusi .intro{color:#c7d2fe}
+.fitur{gap:0 3rem;margin-top:2.2rem}
+.fitur li{padding:1.3rem 0;border-top:2px solid rgba(199,210,254,.28)}
+.fitur h3{color:var(--amber)}
+.fitur p{margin:0;color:#dfe3ff;font-size:.97rem}
+.terbaru{margin-top:2.4rem;padding:1.4rem 1.6rem;border-radius:18px;background:rgba(255,255,255,.08);border:2px solid rgba(199,210,254,.3)}
+.terbaru ul{margin:0;padding-left:1.2rem;color:#dfe3ff}
 
-    /* ===== Masalah ===== */
-    .masalah { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.6rem 2.6rem; margin: 2rem 0 0; padding: 0; list-style: none; }
-    .masalah li { border-left: 6px solid var(--amber); padding-left: 1.1rem; }
-    .masalah h3 { font-size: 1.3rem; margin-bottom: .2rem; }
-    .masalah p { margin: 0; color: var(--muted); }
-    .catatan-kertas { margin-top: 2rem; padding: 1.1rem 1.3rem; border-radius: 16px; background: #fff; border: 2px solid var(--line); max-width: 52em; }
+.penutup{text-align:center}
+.penutup blockquote{margin:0 auto 1.8rem;max-width:30em;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:clamp(1.4rem,3.4vw,2.1rem);line-height:1.3}
+.penutup .paragraf{max-width:40em;margin:0 auto 2rem;color:var(--muted)}
+.kontak{display:flex;flex-wrap:wrap;gap:1.2rem;margin-top:1.5rem}
+footer{border-top:2px solid var(--line);padding:1.6rem 0 2.2rem;font-size:.88rem;color:var(--muted);text-align:center;background:rgba(255,255,255,.7)}
 
-    /* ===== Solusi ===== */
-    .solusi { background: var(--ink); color: #eef0ff; }
-    .solusi h2 { color: #fff; max-width: 24ch; }
-    .solusi .intro { color: #c7d2fe; }
-    .fitur { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 3rem; margin-top: 2.2rem; padding: 0; list-style: none; }
-    .fitur li { padding: 1.3rem 0; border-top: 2px solid rgba(199,210,254,.28); }
-    .fitur h3 { font-size: 1.3rem; color: var(--amber); margin-bottom: .3rem; }
-    .fitur p { margin: 0; color: #dfe3ff; font-size: .97rem; }
-    .terbaru { margin-top: 2.4rem; padding: 1.4rem 1.6rem; border-radius: 18px; background: rgba(255,255,255,.08); border: 2px solid rgba(199,210,254,.3); }
-    .terbaru h3 { font-size: 1.35rem; margin-bottom: .6rem; color: #fff; }
-    .terbaru ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; color: #dfe3ff; }
-
-    /* ===== Penutup ===== */
-    .penutup { text-align: center; }
-    .penutup blockquote { margin: 0 auto 1.8rem; max-width: 30em; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: clamp(1.4rem, 3.4vw, 2.1rem); line-height: 1.3; }
-    .penutup .paragraf { max-width: 40em; margin: 0 auto 2rem; color: var(--muted); }
-
-    footer { border-top: 2px solid var(--line); padding: 1.6rem 0 2.2rem; font-size: .88rem; color: var(--muted); text-align: center; background: rgba(255,255,255,.7); }
-
-    /* ===== Responsif ===== */
-    @media (max-width: 860px) {
-      .hero-grid, .profil-grid { grid-template-columns: 1fr; }
-      .profil-grid .foto { max-width: 220px; }
-      .masalah, .fitur { grid-template-columns: 1fr; }
-      .demo { padding-bottom: 4.2rem; }
-      .pesan-guru { left: .4rem; right: .4rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .btn { transition: none; }
-    }
-  </style>
+@media (max-width:860px){
+  .hero-grid,.profil-grid,.masalah,.fitur{grid-template-columns:1fr}
+  .foto{max-width:220px}
+  .demo{padding-bottom:4.2rem}
+  .pesan-guru{left:.4rem;right:.4rem}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
 </head>
 <body>
+
+<nav class="menu" aria-label="Menu utama">
+  <div class="wrap">
+    <a href="#profil">Profil</a><a href="#perkenalan">Video</a><a href="#masalah">Masalah</a><a href="#aplikasi">Aplikasi</a><a href="#kontak">Kontak</a>
+  </div>
+</nav>
 
 <header class="hero">
   <div class="wrap hero-grid">
@@ -157,27 +123,26 @@
       <p class="cta-note">Gunakan tautan yang dibagikan guru mata pelajaran Anda untuk langsung membuka ujian yang tepat.</p>
     </div>
 
-    <!-- Ilustrasi tampilan aplikasi -->
-    <div class="demo" aria-hidden="true">
+    <!-- Simulasi tampilan aplikasi -->
+    <div class="demo">
       <div class="jendela">
         <div class="jendela-bar">
           <span>Matematika TL, Aplikasi Turunan</span>
-          <span><span class="lencana merah">Pelanggaran: 1/5</span> <span class="lencana kuning">Sisa Waktu: 52:14</span></span>
+          <span><span class="lencana merah" id="pelanggaran">Pelanggaran: 0/5</span> <span class="lencana kuning" id="waktu">Sisa Waktu: 52:14</span></span>
         </div>
         <div class="jendela-isi">
           <div class="no">Soal No. 7</div>
           <div class="rumus">Fungsi f(x) = x² − 8x + 12 akan naik pada interval ….</div>
-          <div class="opsi"><i>A</i>x &lt; 4</div>
-          <div class="opsi pilih"><i>B</i>x &gt; 4</div>
-          <div class="opsi"><i>C</i>x &lt; −4</div>
+          <button type="button" class="opsi"><i>A</i>x &lt; 4</button>
+          <button type="button" class="opsi" data-benar><i>B</i>x &gt; 4</button>
+          <button type="button" class="opsi"><i>C</i>x &lt; −4</button>
         </div>
       </div>
-      <div class="pesan-guru"><strong>Pesan dari Guru</strong>Segera kembali ke halaman ujian!</div>
+      <div class="pesan-guru" aria-live="polite"><strong>Pesan dari Guru</strong><span id="pesan">Coba jawab soalnya, atau pindah tab sebentar.</span></div>
     </div>
   </div>
 </header>
 
-<!-- Logo: simpan file gambar di folder yang sama dengan halaman ini -->
 <div class="logo-strip">
   <div class="wrap">
     <img src="logo-its.png" alt="Institut Teknologi Sepuluh Nopember (ITS)" data-nama="ITS">
@@ -206,7 +171,16 @@
     </div>
   </section>
 
-  <section id="masalah" style="padding-top:0">
+  <section id="perkenalan">
+    <div class="wrap">
+      <h2>Kenali saya lewat video</h2>
+      <div class="video">
+        <iframe width="560" height="315" src="https://www.youtube.com/embed/5rzYLgX3fw8?si=1DNd2nPnlXJyglOP" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section id="masalah">
     <div class="wrap">
       <h2>Ketika teknologi menjadi pedang bermata dua</h2>
       <p class="intro">Dari pengamatan dan analisis di ruang kelas, ada empat masalah utama yang sering menguji integritas ujian.</p>
@@ -232,7 +206,6 @@
         <li><h3>Interaktif, cepat, dan gratis</h3><p>Tampilan modern tanpa membebani anggaran sekolah maupun siswa. Koreksi otomatis membuat siswa melihat hasilnya jauh lebih cepat daripada koreksi manual.</p></li>
         <li><h3>Satu aplikasi, banyak ujian</h3><p>Setiap mata pelajaran punya tautan, jadwal, bobot, dan lembar hasilnya sendiri. Urutan soal dan pilihan jawaban diacak berbeda untuk tiap siswa.</p></li>
       </ul>
-
       <div class="terbaru">
         <h3>Pengembangan terbaru</h3>
         <ul>
@@ -252,6 +225,18 @@
       <a class="btn terang" href="https://pakananda.github.io/TOT" target="_blank" rel="noopener">Masuk ke Aplikasi Ujian</a>
     </div>
   </section>
+
+  <section id="kontak">
+    <div class="wrap">
+      <h2>Hubungi saya</h2>
+      <p class="intro">Ada pertanyaan tentang aplikasi ujian atau ingin berbagi pengalaman? Silakan pilih saluran yang paling nyaman.</p>
+      <div class="kontak">
+        <a class="btn" href="https://wa.me/6283126639909" target="_blank" rel="noopener">Chat WhatsApp</a>
+        <a class="btn" href="https://youtube.com/@anandasyahriya29" target="_blank" rel="noopener">Kanal YouTube</a>
+        <a class="btn" href="https://www.instagram.com/ananda.sp/" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -259,22 +244,70 @@
 </footer>
 
 <script>
-  document.getElementById("tahun").textContent = new Date().getFullYear();
+function el(id) { return document.getElementById(id); }
+el("tahun").textContent = new Date().getFullYear();
 
-  // Jika file logo belum ada, tampilkan nama sebagai pengganti
-  document.querySelectorAll(".logo-strip img").forEach(function (img) {
-    img.addEventListener("error", function () {
-      var s = document.createElement("span");
-      s.className = "teks-logo"; s.textContent = img.dataset.nama || img.alt;
-      img.replaceWith(s);
+// Jika file logo belum ada, tampilkan nama sebagai pengganti
+document.querySelectorAll(".logo-strip img").forEach(function (img) {
+  function ganti() {
+    var s = document.createElement("span");
+    s.className = "teks-logo"; s.textContent = img.dataset.nama;
+    img.replaceWith(s);
+  }
+  img.addEventListener("error", ganti);
+  if (img.complete && img.naturalWidth === 0) ganti();
+});
+
+// Jika foto belum ada, tampilkan inisial
+var foto = el("fotoProfil");
+function tampilInisial() { foto.hidden = true; foto.style.display = "none"; el("inisial").hidden = false; }
+foto.addEventListener("error", tampilInisial);
+if (foto.complete && foto.naturalWidth === 0) tampilInisial();
+
+// Tandai menu sesuai bagian yang sedang dibaca
+var pengamat = new IntersectionObserver(function (daftar) {
+  daftar.forEach(function (e) {
+    if (!e.isIntersecting) return;
+    document.querySelectorAll(".menu a").forEach(function (a) {
+      a.classList.toggle("aktif", a.hash === "#" + e.target.id);
     });
   });
+}, { rootMargin: "-40% 0px -55% 0px" });
+document.querySelectorAll("main section[id]").forEach(function (s) { pengamat.observe(s); });
 
-  // Jika foto belum ada, tampilkan inisial
-  var foto = document.getElementById("fotoProfil");
-  function tampilInisial() { foto.hidden = true; document.getElementById("inisial").hidden = false; }
-  foto.addEventListener("error", tampilInisial);
-  if (foto.complete && foto.naturalWidth === 0) tampilInisial();
+// Simulasi: jawab soal
+var opsi = document.querySelectorAll(".opsi");
+opsi.forEach(function (b) {
+  b.addEventListener("click", function () {
+    opsi.forEach(function (x) { x.className = "opsi"; });
+    var benar = b.hasAttribute("data-benar");
+    b.classList.add(benar ? "benar" : "salah");
+    el("pesan").textContent = benar ? "Benar! f'(x) = 2x − 8 > 0, jadi x > 4." : "Belum tepat. Cari kapan f'(x) > 0.";
+  });
+});
+
+// Simulasi: deteksi pindah tab
+var jumlah = 0;
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden || jumlah >= 5) return;
+  jumlah++;
+  el("pelanggaran").textContent = "Pelanggaran: " + jumlah + "/5";
+  el("pesan").textContent = "Anda terdeteksi berpindah tab. Ini hanya simulasi.";
+});
+
+// Simulasi: hitung mundur
+var waktu = 52 * 60 + 14;
+setInterval(function () {
+  if (waktu > 0) waktu--;
+  el("waktu").textContent = "Sisa Waktu: " + Math.floor(waktu / 60) + ":" + String(waktu % 60).padStart(2, "0");
+}, 1000);
+
+// Dibuka dari komputer (file://): tampilkan sampul yang bisa diklik agar tidak Error 153
+if (location.protocol === "file:") {
+  document.querySelector(".video").innerHTML =
+    '<a href="https://youtu.be/5rzYLgX3fw8" target="_blank" rel="noopener">' +
+    '<img src="https://img.youtube.com/vi/5rzYLgX3fw8/hqdefault.jpg" alt="Tonton video di YouTube" style="width:100%;height:100%;object-fit:cover"></a>';
+}
 </script>
 </body>
 </html>
