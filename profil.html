@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menjaga Marwah Integritas di Era AI | Ananda Syahriya Rachmatullah, M.Pd.</title>
+  <meta name="description" content="Profil Ananda Syahriya Rachmatullah, M.Pd., pendidik Matematika SMA Negeri Taruna Nala Jawa Timur, dan aplikasi ujian lintas mata pelajaran berbasis Google Apps Script.">
+  <meta property="og:title" content="Menjaga Marwah Integritas di Era AI">
+  <meta property="og:description" content="Aplikasi ujian gratis, interaktif, dan anti-curang untuk semua mata pelajaran.">
+  <meta property="og:type" content="website">
+
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ink: #1e1b4b;
+      --paper: #fcfcff;
+      --line: #dfe3f7;
+      --indigo: #4f46e5;
+      --violet: #7c3aed;
+      --pink: #ec4899;
+      --amber: #fbbf24;
+      --muted: #4b4b68;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink); font-family: 'Poppins', system-ui, sans-serif; line-height: 1.7; font-size: 1rem;
+      background-color: var(--paper);
+      /* kertas milimeter: rujukan ke Matematika */
+      background-image:
+        linear-gradient(rgba(79,70,229,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,70,229,.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    h1, h2, h3 { font-family: 'Baloo 2', 'Poppins', sans-serif; line-height: 1.12; margin: 0; }
+    p { margin: 0 0 1em; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 6px; }
+    .wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+    .muted { color: var(--muted); }
+
+    /* ===== Tombol ===== */
+    .btn {
+      display: inline-block; text-decoration: none; font-weight: 600; font-size: 1.05rem;
+      padding: .9rem 1.8rem; border-radius: 14px; color: #fff;
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      box-shadow: 0 5px 0 #3730a3; transition: transform .12s, box-shadow .12s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #3730a3; }
+    .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #3730a3; }
+    .btn.terang { background: var(--amber); color: var(--ink); box-shadow: 0 5px 0 #b45309; }
+    .btn.terang:hover { box-shadow: 0 7px 0 #b45309; }
+    .btn.terang:active { box-shadow: 0 1px 0 #b45309; }
+
+    /* ===== Hero ===== */
+    .hero { padding: clamp(2.5rem, 7vw, 5.5rem) 0 clamp(2rem, 5vw, 3.5rem); }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(1.8rem, 5vw, 4rem); align-items: center; }
+    .hero h1 { font-size: clamp(2.5rem, 6.4vw, 4.8rem); font-weight: 800; letter-spacing: -.01em; margin-bottom: 1rem; }
+    .hero .lead { font-size: clamp(1.02rem, 2vw, 1.2rem); max-width: 34em; color: var(--muted); margin-bottom: 1.6rem; }
+    .byline { font-weight: 600; margin-bottom: 1.6rem; }
+    .byline span { display: block; font-weight: 400; color: var(--muted); font-size: .95rem; }
+    .cta-note { font-size: .88rem; color: var(--muted); margin-top: .9rem; }
+
+    /* ===== Cuplikan layar ujian (ilustrasi) ===== */
+    .demo { position: relative; padding: 0 0 2.4rem; }
+    .jendela {
+      background: #fff; border: 2px solid var(--line); border-radius: 18px; overflow: hidden;
+      box-shadow: 0 22px 50px rgba(49,46,129,.18); transform: rotate(1.4deg);
+    }
+    .jendela-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; padding: .65rem .9rem; border-bottom: 2px solid var(--line); background: #f5f6ff; font-size: .82rem; font-weight: 600; }
+    .lencana { padding: .15rem .65rem; border-radius: 99px; font-size: .78rem; font-weight: 600; }
+    .lencana.merah { background: #dc2626; color: #fff; }
+    .lencana.kuning { background: var(--amber); color: var(--ink); }
+    .jendela-isi { padding: 1.1rem 1.1rem 1.3rem; }
+    .jendela-isi .no { font-family: 'Baloo 2', sans-serif; font-weight: 700; color: var(--indigo); font-size: 1.1rem; }
+    .rumus { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 1.12rem; margin: .3rem 0 .9rem; }
+    .opsi { display: flex; align-items: center; gap: .7rem; padding: .5rem .8rem; border: 2px solid var(--line); border-radius: 12px; margin-bottom: .5rem; font-size: .92rem; background: #fafaff; }
+    .opsi i { font-style: normal; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #e0e7ff; color: #4338ca; font-weight: 700; font-size: .8rem; flex: none; }
+    .opsi.pilih { background: linear-gradient(135deg, #e0e7ff, #fae8ff); border-color: var(--indigo); }
+    .opsi.pilih i { background: var(--indigo); color: #fff; }
+    .pesan-guru {
+      position: absolute; left: -1rem; right: 1.2rem; bottom: 0; background: #fff; border: 2px solid var(--amber); border-left-width: 8px;
+      border-radius: 14px; padding: .7rem 1rem; font-size: .9rem; box-shadow: 0 14px 30px rgba(30,27,75,.2); transform: rotate(-1.4deg);
+    }
+    .pesan-guru strong { display: block; font-size: .82rem; color: #92400e; }
+
+    /* ===== Logo mitra ===== */
+    .logo-strip { border-block: 2px solid var(--line); background: rgba(255,255,255,.75); }
+    .logo-strip .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 3rem; padding-block: 1.3rem; }
+    .logo-strip img { height: 54px; width: auto; max-width: 180px; object-fit: contain; }
+    .logo-strip .teks-logo { font-weight: 600; font-size: .95rem; padding: .5rem 1rem; border: 2px dashed var(--line); border-radius: 12px; color: var(--muted); }
+
+    /* ===== Seksi umum ===== */
+    section { padding: clamp(2.6rem, 6vw, 4.6rem) 0; }
+    h2 { font-size: clamp(1.8rem, 4vw, 2.7rem); font-weight: 800; margin-bottom: 1rem; max-width: 20ch; }
+    .intro { max-width: 40em; color: var(--muted); }
+
+    /* ===== Profil ===== */
+    .profil-grid { display: grid; grid-template-columns: 260px 1fr; gap: clamp(1.5rem, 4vw, 3.2rem); align-items: start; }
+    .foto { width: 100%; aspect-ratio: 4 / 5; border-radius: 22px; overflow: hidden; background: linear-gradient(150deg, #312e81, #7c3aed 60%, #db2777); display: grid; place-items: center; box-shadow: 0 14px 0 var(--amber); }
+    .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .foto .inisial { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 4.4rem; color: #fff; }
+    .fakta { margin: 1.2rem 0 0; padding: 0; display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1.4rem; }
+    .fakta dt { font-weight: 600; }
+    .fakta dd { margin: 0; color: var(--muted); }
+
+    /* ===== Masalah ===== */
+    .masalah { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.6rem 2.6rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+    .masalah li { border-left: 6px solid var(--amber); padding-left: 1.1rem; }
+    .masalah h3 { font-size: 1.3rem; margin-bottom: .2rem; }
+    .masalah p { margin: 0; color: var(--muted); }
+    .catatan-kertas { margin-top: 2rem; padding: 1.1rem 1.3rem; border-radius: 16px; background: #fff; border: 2px solid var(--line); max-width: 52em; }
+
+    /* ===== Solusi ===== */
+    .solusi { background: var(--ink); color: #eef0ff; }
+    .solusi h2 { color: #fff; max-width: 24ch; }
+    .solusi .intro { color: #c7d2fe; }
+    .fitur { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 3rem; margin-top: 2.2rem; padding: 0; list-style: none; }
+    .fitur li { padding: 1.3rem 0; border-top: 2px solid rgba(199,210,254,.28); }
+    .fitur h3 { font-size: 1.3rem; color: var(--amber); margin-bottom: .3rem; }
+    .fitur p { margin: 0; color: #dfe3ff; font-size: .97rem; }
+    .terbaru { margin-top: 2.4rem; padding: 1.4rem 1.6rem; border-radius: 18px; background: rgba(255,255,255,.08); border: 2px solid rgba(199,210,254,.3); }
+    .terbaru h3 { font-size: 1.35rem; margin-bottom: .6rem; color: #fff; }
+    .terbaru ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; color: #dfe3ff; }
+
+    /* ===== Penutup ===== */
+    .penutup { text-align: center; }
+    .penutup blockquote { margin: 0 auto 1.8rem; max-width: 30em; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: clamp(1.4rem, 3.4vw, 2.1rem); line-height: 1.3; }
+    .penutup .paragraf { max-width: 40em; margin: 0 auto 2rem; color: var(--muted); }
+
+    footer { border-top: 2px solid var(--line); padding: 1.6rem 0 2.2rem; font-size: .88rem; color: var(--muted); text-align: center; background: rgba(255,255,255,.7); }
+
+    /* ===== Responsif ===== */
+    @media (max-width: 860px) {
+      .hero-grid, .profil-grid { grid-template-columns: 1fr; }
+      .profil-grid .foto { max-width: 220px; }
+      .masalah, .fitur { grid-template-columns: 1fr; }
+      .demo { padding-bottom: 4.2rem; }
+      .pesan-guru { left: .4rem; right: .4rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Menjaga Marwah Integritas di Era AI</h1>
+      <p class="lead">Aplikasi ujian gratis lintas mata pelajaran berbasis Google Apps Script, dibuat oleh seorang guru Matematika agar ujian tetap jujur, cepat dikoreksi, dan nyaman dikerjakan.</p>
+      <p class="byline">Ananda Syahriya Rachmatullah, M.Pd.<span>Pendidik Matematika, SMA Negeri Taruna Nala Jawa Timur</span></p>
+      <a class="btn" href="https://pakananda.github.io/TOT" target="_blank" rel="noopener">Masuk ke Aplikasi Ujian</a>
+      <p class="cta-note">Gunakan tautan yang dibagikan guru mata pelajaran Anda untuk langsung membuka ujian yang tepat.</p>
+    </div>
+
+    <!-- Ilustrasi tampilan aplikasi -->
+    <div class="demo" aria-hidden="true">
+      <div class="jendela">
+        <div class="jendela-bar">
+          <span>Matematika TL, Aplikasi Turunan</span>
+          <span><span class="lencana merah">Pelanggaran: 1/5</span> <span class="lencana kuning">Sisa Waktu: 52:14</span></span>
+        </div>
+        <div class="jendela-isi">
+          <div class="no">Soal No. 7</div>
+          <div class="rumus">Fungsi f(x) = x² − 8x + 12 akan naik pada interval ….</div>
+          <div class="opsi"><i>A</i>x &lt; 4</div>
+          <div class="opsi pilih"><i>B</i>x &gt; 4</div>
+          <div class="opsi"><i>C</i>x &lt; −4</div>
+        </div>
+      </div>
+      <div class="pesan-guru"><strong>Pesan dari Guru</strong>Segera kembali ke halaman ujian!</div>
+    </div>
+  </div>
+</header>
+
+<!-- Logo: simpan file gambar di folder yang sama dengan halaman ini -->
+<div class="logo-strip">
+  <div class="wrap">
+    <img src="logo-its.png" alt="Institut Teknologi Sepuluh Nopember (ITS)" data-nama="ITS">
+    <img src="logo-unesco.png" alt="Unicef" data-nama="Unicef">
+    <img src="logo-disdik-jatim.png" alt="Dinas Pendidikan Provinsi Jawa Timur" data-nama="Dinas Pendidikan Provinsi Jawa Timur">
+  </div>
+</div>
+
+<main>
+  <section id="profil">
+    <div class="wrap profil-grid">
+      <div class="foto">
+        <img src="foto-profil.jpeg" alt="Foto Ananda Syahriya Rachmatullah, M.Pd." id="fotoProfil">
+        <span class="inisial" id="inisial" hidden>AS</span>
+      </div>
+      <div>
+        <h2>Pendidik yang mengajar generasi digital native</h2>
+        <p class="intro">Sebagai pendidik Matematika di SMA Negeri Taruna Nala Jawa Timur, saya mengajar generasi digital native yang luar biasa. Kecakapan mereka mengoperasikan gawai dan teknologi informasi patut diacungi jempol. Tetapi kecakapan teknis itu juga menghadirkan tantangan besar dalam hal tanggung jawab, disiplin, dan etika digital, terutama saat momen krusial: pelaksanaan ujian.</p>
+        <dl class="fakta">
+          <dt>Nama</dt><dd>Ananda Syahriya Rachmatullah, M.Pd.</dd>
+          <dt>Peran</dt><dd>Guru Matematika</dd>
+          <dt>Sekolah</dt><dd>SMA Negeri Taruna Nala Jawa Timur</dd>
+          <dt>Karya</dt><dd>Aplikasi ujian lintas mata pelajaran berbasis Google Apps Script</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="masalah" style="padding-top:0">
+    <div class="wrap">
+      <h2>Ketika teknologi menjadi pedang bermata dua</h2>
+      <p class="intro">Dari pengamatan dan analisis di ruang kelas, ada empat masalah utama yang sering menguji integritas ujian.</p>
+      <ul class="masalah">
+        <li><h3>Penyalahgunaan AI</h3><p>Kemudahan akses kecerdasan buatan menggoda sebagian siswa mencari jawaban instan, alih-alih mengandalkan nalar dan pemahaman sendiri.</p></li>
+        <li><h3>Akses file terlarang</h3><p>Catatan digital, PDF, atau file lain dibuka diam-diam di perangkat saat ujian berlangsung.</p></li>
+        <li><h3>Kolaborasi tidak sehat</h3><p>Mencontek atau melirik pekerjaan teman di sebelah masih menjadi masalah klasik yang sulit dihindari.</p></li>
+        <li><h3>Penurunan fokus</h3><p>Kelelahan atau kurangnya manajemen waktu membuat sebagian siswa tertidur di tengah ujian, sehingga waktu berharga terbuang.</p></li>
+      </ul>
+      <p class="catatan-kertas">Dari sisi pedagogis, ujian berbasis kertas menuntut waktu koreksi manual yang panjang, sehingga siswa tidak segera mendapat umpan balik atas hasil belajarnya. Platform ujian di pasaran pun belum ideal: banyak yang berbayar, antarmukanya kaku dan kurang interaktif, dan tidak memfasilitasi penulisan rumus dengan kode LaTeX yang sangat dibutuhkan mata pelajaran eksakta.</p>
+    </div>
+  </section>
+
+  <section class="solusi" id="aplikasi">
+    <div class="wrap">
+      <h2>Inovasi mandiri untuk semua mata pelajaran</h2>
+      <p class="intro">Berangkat dari kegelisahan tersebut, saya merancang aplikasi ujian berbasis web dengan Google Apps Script. Aplikasi ini gratis, interaktif, dan fleksibel untuk Matematika, Sains, Bahasa, hingga Ilmu Sosial.</p>
+      <ul class="fitur">
+        <li><h3>Pengawasan anti-curang</h3><p>Sensor cerdas memantau aktivitas mencurigakan secara real-time, seperti berpindah tab atau aplikasi dan keluar dari layar penuh, termasuk upaya membuka file atau bantuan AI. Siswa terdorong fokus pada layar ujiannya sendiri.</p></li>
+        <li><h3>Pengingat siswa tertidur</h3><p>Aplikasi tidak hanya mengawasi, tetapi juga peduli. Bila tidak ada aktivitas dalam durasi tertentu, pesan pengingat muncul di layar untuk membangunkan kembali fokus siswa.</p></li>
+        <li><h3>Bel alarm manajemen waktu</h3><p>Bel pengingat sisa waktu memberi sinyal audio yang jelas, sehingga siswa dapat mengatur strategi pengerjaan tanpa panik.</p></li>
+        <li><h3>Dukungan penuh LaTeX</h3><p>Integral, matriks, hingga rumus Fisika dan Kimia tampil rapi dan presisi. Guru mata pelajaran non-eksakta tetap mudah memakainya untuk soal teks, literasi, dan analisis.</p></li>
+        <li><h3>Interaktif, cepat, dan gratis</h3><p>Tampilan modern tanpa membebani anggaran sekolah maupun siswa. Koreksi otomatis membuat siswa melihat hasilnya jauh lebih cepat daripada koreksi manual.</p></li>
+        <li><h3>Satu aplikasi, banyak ujian</h3><p>Setiap mata pelajaran punya tautan, jadwal, bobot, dan lembar hasilnya sendiri. Urutan soal dan pilihan jawaban diacak berbeda untuk tiap siswa.</p></li>
+      </ul>
+
+      <div class="terbaru">
+        <h3>Pengembangan terbaru</h3>
+        <ul>
+          <li>Guru dapat mengirim pesan langsung ke layar siswa beserta bunyi peringatan saat pelanggaran teramati.</li>
+          <li>Setiap pelanggaran memicu alarm bunyi dan kedipan layar di perangkat siswa.</li>
+          <li>Watermark nama dan nomor absen pada layar soal untuk menekan penyebaran tangkapan layar.</li>
+          <li>Panel pengawas yang menampilkan jumlah pelanggaran tiap siswa secara langsung.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="penutup" id="penutup">
+    <div class="wrap">
+      <blockquote>Nilai akademik yang tinggi hanya bermakna jika diraih dengan integritas.</blockquote>
+      <p class="paragraf">Inovasi ini bukan sekadar efisiensi koreksi atau kecanggihan fitur anti-curang. Ini kontribusi nyata bagi ekosistem pendidikan di SMA Negeri Taruna Nala Jawa Timur untuk membentuk taruna yang tangguh: cerdas secara teknologi, jujur, bertanggung jawab, dan menjunjung tinggi etika akademik di setiap mata pelajaran.</p>
+      <a class="btn terang" href="https://pakananda.github.io/TOT" target="_blank" rel="noopener">Masuk ke Aplikasi Ujian</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">&copy; <span id="tahun">2026</span> Ananda Syahriya Rachmatullah, M.Pd., SMA Negeri Taruna Nala Jawa Timur. Hak cipta dilindungi.</div>
+</footer>
+
+<script>
+  document.getElementById("tahun").textContent = new Date().getFullYear();
+
+  // Jika file logo belum ada, tampilkan nama sebagai pengganti
+  document.querySelectorAll(".logo-strip img").forEach(function (img) {
+    img.addEventListener("error", function () {
+      var s = document.createElement("span");
+      s.className = "teks-logo"; s.textContent = img.dataset.nama || img.alt;
+      img.replaceWith(s);
+    });
+  });
+
+  // Jika foto belum ada, tampilkan inisial
+  var foto = document.getElementById("fotoProfil");
+  function tampilInisial() { foto.hidden = true; document.getElementById("inisial").hidden = false; }
+  foto.addEventListener("error", tampilInisial);
+  if (foto.complete && foto.naturalWidth === 0) tampilInisial();
+</script>
+</body>
+</html>
