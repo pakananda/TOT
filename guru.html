@@ -76,7 +76,7 @@
 </div>
 
 <script>
-  // GANTI dengan URL Web App yang sama seperti di index.html
+  // URL Web App: HARUS sama dengan SCRIPT_URL di index.html
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4oVzHPijPjCQ1T8VTdy9-OwGlpXW0SQymUt7Xpg_uN_cwOFzaN_sQRLhOOnIKotcFgA/exec";
   const INTERVAL = 5000;
   const PESAN_CEPAT = [
@@ -92,7 +92,24 @@
 
   async function api(aksi, data) {
     const r = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(Object.assign({ aksi, pin }, data)) });
-    return r.json();
+    const txt = await r.text();
+    try { return JSON.parse(txt); }
+    catch (e) {
+      const awal = txt.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+      throw new Error("Server tidak mengembalikan data yang valid (HTTP " + r.status + "). Pastikan deployment diatur 'Anyone' dan sudah New version. Respons: " + awal);
+    }
+  }
+  // Terjemahkan respons error server menjadi petunjuk yang jelas
+  function ketRes(res) {
+    if (res && res.code === "AKSI") return "Code.gs di server belum versi terbaru (aksi tidak dikenal). Tempel Code.gs baru, lalu Deploy → Manage deployments → New version → Deploy.";
+    if (res && res.code === "PIN_SALAH") return "PIN salah.";
+    if (res && res.code === "PIN_BELUM_DIATUR") return "GURU_PIN di guru_pesan.gs belum diganti dari GANTI_PIN.";
+    return (res && res.message) || "Gagal.";
+  }
+  function ketErr(e) {
+    const m = String(e && e.message || e);
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Tidak dapat menjangkau server. Periksa internet, URL Web App (SCRIPT_URL), dan akses deployment 'Anyone'.";
+    return m;
   }
 
   // ---- bunyi di laptop guru ----
@@ -121,11 +138,11 @@
       sel.innerHTML = "<option value=''>Semua ujian</option>";
       (d.ujian || []).forEach((u) => { daftarUjian[u.id] = u.mapel; sel.insertAdjacentHTML("beforeend", "<option value='" + esc(u.id) + "'>" + esc(u.mapel) + "</option>"); });
       const res = await api("guruStatus", { ujian: "" });
-      if (res.status !== "OK") { $("loginErr").textContent = res.message || "Gagal masuk."; return; }
+      if (res.status !== "OK") { $("loginErr").textContent = ketRes(res); return; }
       sessionStorage.setItem("pinGuru", pin);
       $("login").style.display = "none"; $("panel").style.display = "block";
       render(res); muat();
-    } catch (e) { $("loginErr").textContent = "Tidak dapat terhubung ke server."; }
+    } catch (e) { $("loginErr").textContent = ketErr(e); }
   }
   $("btnMasuk").addEventListener("click", masuk);
   $("pin").addEventListener("keydown", (e) => { if (e.key === "Enter") masuk(); });
@@ -137,15 +154,15 @@
     try {
       const res = await api("guruStatus", { ujian: $("selUjian").value });
       if (res.status === "OK") { render(res); $("statusLive").textContent = "🟢 Live · " + new Date().toLocaleTimeString("id-ID"); }
-      else $("statusLive").textContent = "⚠️ " + (res.message || "Gagal");
-    } catch (e) { $("statusLive").textContent = "🔴 Offline, mencoba lagi…"; }
+      else $("statusLive").textContent = "⚠️ " + ketRes(res);
+    } catch (e) { $("statusLive").textContent = "🔴 " + ketErr(e) + " (mencoba lagi…)"; }
     timer = setTimeout(muat, INTERVAL);
   }
   $("selUjian").addEventListener("change", () => { pertama = true; muat(); });
 
   function render(res) {
     // Siswa
-    $("tbSiswa").innerHTML = res.siswa.map((s) => {
+    $("tbSiswa").innerHTML = (res.siswa || []).map((s) => {
       const aktif = s.status === "BERLANGSUNG";
       const pilih = target && target.nama === s.nama && target.kelas === s.kelas ? " pilih" : "";
       const badge = aktif ? "<span class='badge bg-success'>Mengerjakan</span>" : "<span class='badge bg-secondary'>Selesai</span>";
@@ -155,7 +172,7 @@
 
     // Log + bunyi untuk pelanggaran baru
     let baru = 0, maxT = lastLogT;
-    $("ulLog").innerHTML = res.log.map((l) => {
+    $("ulLog").innerHTML = (res.log || []).map((l) => {
       const isBaru = !pertama && l.t > lastLogT;
       if (isBaru) baru++;
       if (l.t > maxT) maxT = l.t;
@@ -192,8 +209,8 @@
         info.className = "small mt-2 text-success";
         info.textContent = "✓ Terkirim ke " + (target ? target.nama : "semua siswa") + ". Siswa menerima dalam ±8 detik.";
         $("teks").value = "";
-      } else { info.className = "small mt-2 text-danger"; info.textContent = res.message || "Gagal mengirim."; }
-    } catch (e) { info.className = "small mt-2 text-danger"; info.textContent = "Koneksi bermasalah."; }
+      } else { info.className = "small mt-2 text-danger"; info.textContent = ketRes(res); }
+    } catch (e) { info.className = "small mt-2 text-danger"; info.textContent = ketErr(e); }
     $("btnKirim").disabled = false;
   });
 </script>
